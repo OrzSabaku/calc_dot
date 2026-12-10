@@ -35,8 +35,36 @@ Ls  : Ls Line
 Line  : E NL { printf("%d\n", $1 ); }
       ;
 
-E : E PLUS T { $$ = $1 + $3; }
-  | E MINUS T { $$ = $1 - $3; }
+E : E PLUS T {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer + $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left + right
+      };
+    }
+  }
+  | E MINUS T {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer - $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left - right
+      };
+    }
+  }
   | T { $$ = $1; }
   ;
 
