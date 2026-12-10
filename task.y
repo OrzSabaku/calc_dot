@@ -18,7 +18,7 @@ typedef struct Value {
   double real;
   Value value;
 }
-%token PLUS MINUS MULT DIV NL
+%token PLUS MINUS MULT DIV MOD NL
 %token <integer> INT
 %token <real> REAL
 /* この文法要素はどの型を使うか  */
@@ -106,6 +106,26 @@ T : T MULT F {
         .is_real = 1,
         .real = left / right 
       };
+    }
+  }
+  | T MOD F {
+    // バリデーションの優先順位を考えると
+    // 1. 剰余は整数同士の演算という規則
+    // 2. ゼロ除算の禁止
+    // この順番が自然に導かれるので，これに準じたほうが良いと思われる
+    if (!($1.is_real || $3.is_real)) {
+      if ($3.is_real ? $3.real == 0 : $3.integer == 0) {
+        yyerror("剰余算を試みてゼロ除算が発生しました！");
+        YYERROR;
+      }
+
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer % $3.integer
+      };
+    } else {
+      yyerror("実数での剰余算は対応しかねます");
+      YYERROR;
     }
   }
   | F { $$ = $1; }
