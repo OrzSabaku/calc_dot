@@ -1,0 +1,46 @@
+%{
+#include <stdio.h>
+#include <stdlib.h>
+int yylex(void);  
+void yyerror(const char *message);
+%}
+
+%token PLUS MINUS MULT DIV NUM NL
+%%
+
+S : Ls
+  ;
+
+Ls  : Ls Line
+    | Line
+    ;
+
+Line  : E NL { printf("%d\n", $1 ); }
+      ;
+
+E : E PLUS T { $$ = $1 + $3; }
+  | E MINUS T { $$ = $1 - $3; }
+  | T { $$ = $1; }
+  ;
+
+T : T MULT F { $$ = $1 * $3; }
+  | T DIV F { $$ = $1 / $3; }
+  | F { $$ = $1; }
+  ;
+
+F : NUM { $$ = $1; }
+  ;
+
+%%
+
+#include "lex.yy.c"
+
+int main()
+{
+  yyparse();
+}
+
+void yyerror(const char *message)
+{
+  fprintf(stderr, "%s\n", message);
+}
