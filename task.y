@@ -18,7 +18,7 @@ typedef struct Value {
   double real;
   Value value;
 }
-%token PLUS MINUS MULT DIV NUM NL
+%token PLUS MINUS MULT DIV NL
 %token <integer> INT
 %token <real> REAL
 /* この文法要素はどの型を使うか  */
@@ -46,8 +46,15 @@ T : T MULT F { $$ = $1 * $3; }
   ;
 
 F : PLUS F { $$ = +$2; }
-  | MINUS F { $$ = -$2; }
-  | NUM { $$ = $1; }
+  | MINUS F {
+      if ($2.is_real) {
+        $$ = (Value){ .is_real = 1, .real = -$1 };
+      } else {
+        $$ = (Value){ .is_real = 0, .integer = -$1 };
+      }
+    }
+  | INT { $$ = (Value){ .is_real = 0, .integer = $1 }; }
+  | REAL { $$ = (Value){ .is_real = 1, .real = $1 }; }
   ;
 
 %%
