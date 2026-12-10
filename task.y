@@ -2,7 +2,7 @@
  * Based on Hisashi Nakai's Compiler examples (see NOTICE.md).
  * Copyright (C) 2007 Hisashi Nakai
  * Copyright (C) 2026 Sanada Euki
- * Modified by calc_dot contributors on 2026-12-10.
+ * Modified by calc_dot contributors on 2026-12-10, 2026-12-11.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %{
@@ -10,10 +10,26 @@
 #include <stdlib.h>
 int yylex(void);  
 void yyerror(const char *message);
+typedef struct Value {
+  int is_real;
+  int integer;
+  double real;
+} Value;
 %}
 
 %define parse.error detailed
-%token PLUS MINUS MULT DIV NUM NL
+
+/* 使える値の一覧．内部的には共用体らしい． */
+%union {
+  int integer;
+  double real;
+  Value value;
+}
+%token PLUS MINUS MULT DIV NL
+%token <integer> INT
+%token <real> REAL
+/* この文法要素はどの型を使うか  */
+%type <value> E T F
 %%
 
 S : Ls
@@ -23,22 +39,96 @@ Ls  : Ls Line
     | Line
     ;
 
-Line  : E NL { printf("%d\n", $1 ); }
+Line  : E NL {
+        if ($1.is_real) {
+          printf("%lf\n", $1.real);
+        } else {
+          printf("%d\n", $1.integer);
+        }
+      }
       ;
 
-E : E PLUS T { $$ = $1 + $3; }
-  | E MINUS T { $$ = $1 - $3; }
+E : E PLUS T {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer + $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left + right
+      };
+    }
+  }
+  | E MINUS T {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer - $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left - right
+      };
+    }
+  }
   | T { $$ = $1; }
   ;
 
-T : T MULT F { $$ = $1 * $3; }
-  | T DIV F { $$ = $1 / $3; }
+T : T MULT F {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer * $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = right * left
+      };
+    }
+  }
+  | T DIV F {
+    if ($3.is_real ? $3.real == 0 : $3.integer == 0) {
+      yyerror("ゼロ除算が発生しました！");
+      YYERROR;
+    }
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer / $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left / right 
+      };
+    }
+  }
   | F { $$ = $1; }
   ;
 
-F : PLUS F { $$ = +$2; }
-  | MINUS F { $$ = -$2; }
-  | NUM { $$ = $1; }
+F : PLUS F { $$ = $2; }
+  | MINUS F {
+      if ($2.is_real) {
+        $$ = (Value){ .is_real = 1, .real = -$2.real };
+      } else {
+        $$ = (Value){ .is_real = 0, .integer = -$2.integer };
+      }
+    }
+    /* ここでの$1はINT, REAL自身であってValueではない． */
+  | INT { $$ = (Value){ .is_real = 0, .integer = $1 }; }
+  | REAL { $$ = (Value){ .is_real = 1, .real = $1 }; }
   ;
 
 %%
@@ -47,7 +137,7 @@ F : PLUS F { $$ = +$2; }
 
 int main()
 {
-  yyparse();
+  return yyparse();
 }
 
 void yyerror(const char *message)
