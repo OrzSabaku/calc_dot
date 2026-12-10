@@ -48,13 +48,13 @@ T : T MULT F { $$ = $1 * $3; }
 F : PLUS F { $$ = $2; }
   | MINUS F {
       if ($2.is_real) {
-        $$ = (Value){ .is_real = 1, .real = -$1 };
+        $$ = (Value){ .is_real = 1, .real = -$2.real };
       } else {
-        $$ = (Value){ .is_real = 0, .integer = -$1 };
+        $$ = (Value){ .is_real = 0, .integer = -$2.integer };
       }
     }
-  | INT { $$ = (Value){ .is_real = 0, .integer = $1 }; }
-  | REAL { $$ = (Value){ .is_real = 1, .real = $1 }; }
+  | INT { $$ = (Value){ .is_real = 0, .integer = $1.integer }; }
+  | REAL { $$ = (Value){ .is_real = 1, .real = $1.real }; }
   ;
 
 %%
