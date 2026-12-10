@@ -2,7 +2,7 @@
  * Based on Hisashi Nakai's Compiler examples (see NOTICE.md).
  * Copyright (C) 2007 Hisashi Nakai
  * Copyright (C) 2026 Sanada Euki
- * Modified by calc_dot contributors on 2026-12-10.
+ * Modified by calc_dot contributors on 2026-12-10, 2026-12-11.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %{
@@ -52,7 +52,7 @@ T : T MULT F { $$ = $1 * $3; }
   | F { $$ = $1; }
   ;
 
-F : PLUS F { $$ = +$2; }
+F : PLUS F { $$ = $2; }
   | MINUS F {
       if ($2.is_real) {
         $$ = (Value){ .is_real = 1, .real = -$1 };
