@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later
+ * Based on Hisashi Nakai's Compiler examples (see NOTICE.md).
+ * Copyright (C) 2007 Hisashi Nakai
+ * Copyright (C) 2026 Sanada Euki
+ * Modified by calc_dot contributors on 2026-12-10.
+ * License notices restored 2026-12-13. No warranty. See LICENSE.
+ */
+%{
+#include <stdio.h>
+#include <stdlib.h>
+int yylex(void);  
+void yyerror(const char *message);
+%}
+
+%token PLUS MINUS MULT DIV NUM NL
+%%
+
+S : Ls
+  ;
+
+Ls  : Ls Line
+    | Line
+    ;
+
+Line  : E NL { printf("%d\n", $1 ); }
+      ;
+
+E : E PLUS T { $$ = $1 + $3; }
+  | E MINUS T { $$ = $1 - $3; }
+  | T { $$ = $1; }
+  ;
+
+T : T MULT F { $$ = $1 * $3; }
+  | T DIV F { $$ = $1 / $3; }
+  | F { $$ = $1; }
+  ;
+
+F : NUM { $$ = $1; }
+  ;
+
+%%
+
+#include "lex.yy.c"
+
+int main()
+{
+  yyparse();
+}
+
+void yyerror(const char *message)
+{
+  fprintf(stderr, "%s\n", message);
+}
