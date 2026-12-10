@@ -2,7 +2,7 @@
  * Based on Hisashi Nakai's Compiler examples (see NOTICE.md).
  * Copyright (C) 2007 Hisashi Nakai
  * Copyright (C) 2026 Sanada Euki
- * Modified by calc_dot contributors on 2026-12-10.
+ * Modified by calc_dot contributors on 2026-12-10, 2026-12-11.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %%
@@ -24,5 +24,6 @@
 }
 "\n" { return NL; }
 [ \t]+ { /* do nothing */ }
-. { /* do nothing */ }
+  /* 未知の文字は未定義トークンとしたほうがよい */
+. { return YYUNDEF }
 
