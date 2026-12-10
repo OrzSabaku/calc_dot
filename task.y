@@ -19,7 +19,7 @@ typedef struct Value {
   double real;
   Value value;
 }
-%token PLUS MINUS MULT DIV MOD NL
+%token PLUS MINUS MULT DIV MOD NL LPAREN RPAREN
 %token <integer> INT
 %token <real> REAL
 /* この文法要素はどの型を使うか  */
@@ -148,6 +148,7 @@ F : PLUS F { $$ = $2; }
         $$ = (Value){ .is_real = 0, .integer = -$2.integer };
       }
     }
+  | LPAREN E RPAREN { $$ = $2; }
     /* ここでの$1はINT, REAL自身であってValueではない． */
   | INT { $$ = (Value){ .is_real = 0, .integer = $1 }; }
   | REAL { $$ = (Value){ .is_real = 1, .real = $1 }; }

@@ -16,6 +16,8 @@
   yylval.integer = atoi(yytext);
   return INT;
 }
+"(" { return LPAREN; }
+")" { return RPAREN; }
 "\n" { return NL; }
 [ \t]+ { /* do nothing */ }
   /* 未知の文字は未定義トークンとしたほうがよい */
