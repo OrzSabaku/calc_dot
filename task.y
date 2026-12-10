@@ -45,7 +45,7 @@ T : T MULT F { $$ = $1 * $3; }
   | F { $$ = $1; }
   ;
 
-F : PLUS F { $$ = +$2; }
+F : PLUS F { $$ = $2; }
   | MINUS F {
       if ($2.is_real) {
         $$ = (Value){ .is_real = 1, .real = -$1 };
