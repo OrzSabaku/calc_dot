@@ -1,6 +1,7 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 int yylex(void);  
 void yyerror(const char *message);
 typedef struct Value {
@@ -119,9 +120,17 @@ T : T MULT F {
         YYERROR;
       }
 
+      // Cの演算では
+      // -1073741824 * 2 % -1 * 0
+      // のような式は商が表現範囲を肥えてUBになるらしい
+      // 一般に
+      // INT_MIN % -1
+      // を評価するとSIGFPEで異常終了になる
+      int ans = ($1.integer == INT_MIN && $3.integer == -1) ? 0 : $1.integer % $3.integer;
+
       $$ = (Value){
         .is_real = 0,
-        .integer = $1.integer % $3.integer
+        .integer = ans
       };
     } else {
       yyerror("実数での剰余算は対応しかねます");
