@@ -53,8 +53,9 @@ F : PLUS F { $$ = $2; }
         $$ = (Value){ .is_real = 0, .integer = -$2.integer };
       }
     }
-  | INT { $$ = (Value){ .is_real = 0, .integer = $1.integer }; }
-  | REAL { $$ = (Value){ .is_real = 1, .real = $1.real }; }
+    /* ここでの$1はINT, REAL自身であってValueではない． */
+  | INT { $$ = (Value){ .is_real = 0, .integer = $1 }; }
+  | REAL { $$ = (Value){ .is_real = 1, .real = $1 }; }
   ;
 
 %%
