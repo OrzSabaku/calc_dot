@@ -6,7 +6,14 @@ void yyerror(const char *message);
 %}
 
 %define parse.error detailed
+
+%union {
+  int integer;
+  double real;
+}
 %token PLUS MINUS MULT DIV NUM NL
+%token <integer> INT
+%token <real> REAL
 %%
 
 S : Ls

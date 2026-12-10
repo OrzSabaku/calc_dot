@@ -5,10 +5,15 @@
 "*" { return MULT; }
 "/" { return DIV; }
   /* 先頭ゼロの数値をパーサーに不正なトークンとして渡す */
-0[0-9]+ { return YYUNDEF; }
+0[0-9]+(\.[0-9]+)? { return YYUNDEF; }
+
+[0-9]+\.[0-9]+ {
+    yylval.real = atof(yytext);
+    return REAL;
+}
 [0-9]+ {
-  yylval = atoi(yytext);
-  return NUM ;
+  yylval.integer = atoi(yytext);
+  return INT;
 }
 "\n" { return NL; }
 [ \t]+ { /* do nothing */ }
