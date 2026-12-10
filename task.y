@@ -5,6 +5,7 @@ int yylex(void);
 void yyerror(const char *message);
 %}
 
+%define parse.error detailed
 %token PLUS MINUS MULT DIV NUM NL
 %%
 
