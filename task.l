@@ -2,7 +2,7 @@
  * Based on Hisashi Nakai's Compiler examples (see NOTICE.md).
  * Copyright (C) 2007 Hisashi Nakai
  * Copyright (C) 2026 Sanada Euki
- * Modified by calc_dot contributors on 2026-12-10.
+ * Modified by calc_dot contributors on 2026-12-10, 2026-12-11.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %%
@@ -11,6 +11,7 @@
 "-" { return MINUS; }
 "*" { return MULT; }
 "/" { return DIV; }
+"%" { return MOD; }
   /* 先頭ゼロの数値をパーサーに不正なトークンとして渡す */
 0[0-9]+(\.[0-9]+)? { return YYUNDEF; }
 
