@@ -17,5 +17,6 @@
 }
 "\n" { return NL; }
 [ \t]+ { /* do nothing */ }
-. { /* do nothing */ }
+  /* 未知の文字は未定義トークンとしたほうがよい */
+. { return YYUNDEF }
 
