@@ -3,17 +3,26 @@
 #include <stdlib.h>
 int yylex(void);  
 void yyerror(const char *message);
+typedef struct Value {
+  int is_real;
+  int integer;
+  double real;
+} Value;
 %}
 
 %define parse.error detailed
 
+/* 使える値の一覧．内部的には共用体らしい．  */
 %union {
   int integer;
   double real;
+  Value value;
 }
 %token PLUS MINUS MULT DIV NUM NL
 %token <integer> INT
 %token <real> REAL
+/* この文法要素はどの型を使うか  */
+%type <value> E T F
 %%
 
 S : Ls
