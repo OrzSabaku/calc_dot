@@ -4,6 +4,7 @@
 "-" { return MINUS; }
 "*" { return MULT; }
 "/" { return DIV; }
+"%" { return MOD; }
   /* 先頭ゼロの数値をパーサーに不正なトークンとして渡す */
 0[0-9]+(\.[0-9]+)? { return YYUNDEF; }
 
