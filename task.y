@@ -90,6 +90,10 @@ T : T MULT F {
     }
   }
   | T DIV F {
+    if ($3.is_real ? $3.real == 0 : $3.integer == 0) {
+      yyerror("ゼロ除算が発生しました！");
+      YYERROR;
+    }
     if (!($1.is_real || $3.is_real)) {
       $$ = (Value){
         .is_real = 0,
@@ -126,7 +130,7 @@ F : PLUS F { $$ = $2; }
 
 int main()
 {
-  yyparse();
+  return yyparse();
 }
 
 void yyerror(const char *message)
