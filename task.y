@@ -68,8 +68,36 @@ E : E PLUS T {
   | T { $$ = $1; }
   ;
 
-T : T MULT F { $$ = $1 * $3; }
-  | T DIV F { $$ = $1 / $3; }
+T : T MULT F {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer * $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = right * left
+      };
+    }
+  }
+  | T DIV F {
+    if (!($1.is_real || $3.is_real)) {
+      $$ = (Value){
+        .is_real = 0,
+        .integer = $1.integer / $3.integer
+      };
+    } else {
+      double left = $1.is_real ? $1.real : $1.integer;
+      double right = $3.is_real ? $3.real : $3.integer;
+      $$ = (Value){
+        .is_real = 1,
+        .real = left / right 
+      };
+    }
+  }
   | F { $$ = $1; }
   ;
 
