@@ -32,7 +32,13 @@ Ls  : Ls Line
     | Line
     ;
 
-Line  : E NL { printf("%d\n", $1 ); }
+Line  : E NL {
+        if ($1.is_real) {
+          printf("%lf\n", $1.real);
+        } else {
+          printf("%d\n", $1.integer);
+        }
+      }
       ;
 
 E : E PLUS T {
