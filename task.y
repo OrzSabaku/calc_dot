@@ -12,7 +12,7 @@ typedef struct Value {
 
 %define parse.error detailed
 
-/* 使える値の一覧．内部的には共用体らしい．  */
+/* 使える値の一覧．内部的には共用体らしい． */
 %union {
   int integer;
   double real;
