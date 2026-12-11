@@ -4,10 +4,18 @@
 #include <limits.h>
 int yylex(void);  
 void yyerror(const char *message);
-typedef struct Value {
-  int is_real;
-  int integer;
-  double real;
+
+typedef enum {
+  VAL_INT,
+  VAL_REAL
+} ValueKind;
+
+typedef struct {
+  ValueKind kind;
+  union {
+    int integer;
+    double real;
+  }
 } Value;
 %}
 
