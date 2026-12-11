@@ -145,6 +145,10 @@ F : PLUS F { $$ = $2; }
       if ($2.is_real) {
         $$ = (Value){ .is_real = 1, .real = -$2.real };
       } else {
+        if ($2.integer == INT_MIN) {
+          yyerror("単項マイナスの結果が整数の表現範囲を超えています");
+          YYERROR;
+        }
         $$ = (Value){ .is_real = 0, .integer = -$2.integer };
       }
     }
