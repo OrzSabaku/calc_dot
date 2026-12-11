@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <stdbool.h>
 int yylex(void);  
 void yyerror(const char *message);
 
@@ -21,7 +22,7 @@ typedef struct {
 Value val_from_int(int);
 Value val_from_double(double);
 
-static Value eval_binary(Value left, Value right);
+static bool eval_binary(Value left, int op, Value right, Value *result);
 %}
 
 %define parse.error detailed
@@ -57,66 +58,22 @@ Line : E NL {
      ;
 
 E : E PLUS T {
-    $$ = eval_binary($1, $3);
+    if (!eval_binary($1, PLUS, $3, &$$)) YYERROR;
   }
   | E MINUS T {
-    if ($1.type == VAL_INT && $3.type == VAL_INT) {
-      $$ = val_from_int($1.integer - $3.integer);
-    } else {
-      double left = $1.type == VAL_REAL ? $1.real : $1.integer;
-      double right = $3.type == VAL_REAL ? $3.real : $3.integer;
-      $$ = val_from_double(left - right);
-    }
+    if (!eval_binary($1, MINUS, $3, &$$)) YYERROR;
   }
   | T { $$ = $1; }
   ;
 
 T : T MULT F {
-    if ($1.type == VAL_INT && $3.type == VAL_INT) {
-      $$ = val_from_int($1.integer * $3.integer);
-    } else {
-      double left = $1.type == VAL_REAL ? $1.real : $1.integer;
-      double right = $3.type == VAL_REAL ? $3.real : $3.integer;
-      $$ = val_from_double(left * right);
-    }
+    if (!eval_binary($1, MULT, $3, &$$)) YYERROR;
   }
   | T DIV F {
-    if ($3.type == VAL_REAL ? $3.real == 0 : $3.integer == 0) {
-      yyerror("ゼロ除算が発生しました！");
-      YYERROR;
-    }
-    if ($1.type == VAL_INT && $3.type == VAL_INT) {
-      $$ = val_from_int($1.integer / $3.integer);
-    } else {
-      double left = $1.type == VAL_REAL ? $1.real : $1.integer;
-      double right = $3.type == VAL_REAL ? $3.real : $3.integer;
-      $$ = val_from_double(left / right);
-    }
+    if (!eval_binary($1, DIV, $3, &$$)) YYERROR;
   }
   | T MOD F {
-    // バリデーションの優先順位を考えると
-    // 1. 剰余は整数同士の演算という規則
-    // 2. ゼロ除算の禁止
-    // この順番が自然に導かれるので，これに準じたほうが良いと思われる
-    if ($1.type == VAL_INT && $3.type == VAL_INT) {
-      if ($3.integer == 0) {
-        yyerror("剰余算を試みてゼロ除算が発生しました！");
-        YYERROR;
-      }
-
-      // Cの演算では
-      // -1073741824 * 2 % -1 * 0
-      // のような式は商が表現範囲を肥えてUBになるらしい
-      // 一般に
-      // INT_MIN % -1
-      // を評価するとSIGFPEで異常終了になる
-      int ans = ($1.integer == INT_MIN && $3.integer == -1) ? 0 : $1.integer % $3.integer;
-
-      $$ = val_from_int(ans);
-    } else {
-      yyerror("実数での剰余算は対応しかねます");
-      YYERROR;
-    }
+    if (!eval_binary($1, MOD, $3, &$$)) YYERROR;
   }
   | F { $$ = $1; }
   ;
@@ -166,12 +123,49 @@ Value val_from_double(double payload) {
   };
 }
 
-static Value eval_binary(Value left, Value right) {
-  if (left.type == VAL_INT && right.type == VAL_INT) {
-    return val_from_int(left.integer + right.integer);
+static bool eval_binary(Value left, int op, Value right, Value *result) {
+  bool both_int = left.type == VAL_INT && right.type == VAL_INT;
+  if (op == MOD && !both_int) {
+    yyerror("実数での剰余算は対応しかねます");
+    return false;
+  }
+  if ((op == DIV || op == MOD) &&
+      (right.type == VAL_REAL ? right.real == 0 : right.integer == 0)) {
+    yyerror(op == DIV ? "ゼロ除算が発生しました！"
+                     : "剰余算を試みてゼロ除算が発生しました！");
+    return false;
   }
 
-  double x = left.type == VAL_REAL ? left.real : left.integer;
-  double y = right.type == VAL_REAL ? right.real : right.integer;
-  return val_from_double(x + y);
+  if (both_int) {
+    int x = left.integer;
+    int y = right.integer;
+    switch (op) {
+      case PLUS: *result = val_from_int(x + y); return true;
+      case MINUS: *result = val_from_int(x - y); return true;
+      case MULT: *result = val_from_int(x * y); return true;
+      case DIV:
+        if (x == INT_MIN && y == -1) {
+          yyerror("除算の結果が整数の表現範囲を超えています");
+          return false;
+        }
+        *result = val_from_int(x / y);
+        return true;
+      case MOD:
+        // INT_MIN % -1 は C では未定義動作になる。
+        *result = val_from_int(x == INT_MIN && y == -1 ? 0 : x % y);
+        return true;
+    }
+  } else {
+    double x = left.type == VAL_REAL ? left.real : left.integer;
+    double y = right.type == VAL_REAL ? right.real : right.integer;
+    switch (op) {
+      case PLUS: *result = val_from_double(x + y); return true;
+      case MINUS: *result = val_from_double(x - y); return true;
+      case MULT: *result = val_from_double(x * y); return true;
+      case DIV: *result = val_from_double(x / y); return true;
+    }
+  }
+
+  yyerror("未対応の二項演算です");
+  return false;
 }
