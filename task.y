@@ -123,33 +123,37 @@ Value val_from_double(double payload) {
   };
 }
 
-static bool eval_binary(Value left, int op, Value right, Value *result) {
+static const char *validate_binary(Value left, int op, Value right) {
   bool both_int = left.type == VAL_INT && right.type == VAL_INT;
   if (op == MOD && !both_int) {
-    yyerror("実数での剰余算は対応しかねます");
-    return false;
+    return "実数での剰余算は対応しかねます";
   }
   if ((op == DIV || op == MOD) &&
       (right.type == VAL_REAL ? right.real == 0 : right.integer == 0)) {
-    yyerror(op == DIV ? "ゼロ除算が発生しました！"
-                     : "剰余算を試みてゼロ除算が発生しました！");
+    return op == DIV ? "ゼロ除算が発生しました！"
+                     : "剰余算を試みてゼロ除算が発生しました！";
+  }
+  if (op == DIV && both_int && left.integer == INT_MIN && right.integer == -1) {
+    return "除算の結果が整数の表現範囲を超えています";
+  }
+  return NULL;
+}
+
+static bool eval_binary(Value left, int op, Value right, Value *result) {
+  const char *error = validate_binary(left, op, right);
+  if (error != NULL) {
+    yyerror(error);
     return false;
   }
 
-  if (both_int) {
+  if (left.type == VAL_INT && right.type == VAL_INT) {
     int x = left.integer;
     int y = right.integer;
     switch (op) {
       case PLUS: *result = val_from_int(x + y); return true;
       case MINUS: *result = val_from_int(x - y); return true;
       case MULT: *result = val_from_int(x * y); return true;
-      case DIV:
-        if (x == INT_MIN && y == -1) {
-          yyerror("除算の結果が整数の表現範囲を超えています");
-          return false;
-        }
-        *result = val_from_int(x / y);
-        return true;
+      case DIV: *result = val_from_int(x / y); return true;
       case MOD:
         // INT_MIN % -1 は C では未定義動作になる。
         *result = val_from_int(x == INT_MIN && y == -1 ? 0 : x % y);
