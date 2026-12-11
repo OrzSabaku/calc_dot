@@ -5,6 +5,7 @@
  * Modified by calc_dot contributors on 2026-12-10, 2026-12-11.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
+%option noyywrap
 %%
 
 "+" { return PLUS; }
@@ -29,4 +30,3 @@
 [ \t]+ { /* do nothing */ }
   /* 未知の文字は未定義トークンとしたほうがよい */
 . { return YYUNDEF; }
-
