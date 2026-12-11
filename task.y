@@ -15,10 +15,10 @@ void yyerror(const char *message);
 typedef enum {
   VAL_INT,
   VAL_REAL
-} ValueKind;
+} Type;
 
 typedef struct {
-  ValueKind kind;
+  Type type;
   union {
     int integer;
     double real;
@@ -49,7 +49,7 @@ Ls : Ls Line
    ;
 
 Line : E NL {
-       switch ($1.kind) {
+       switch ($1.type) {
         case VAL_REAL: printf("%lf\n", $1.real); break;
         case VAL_INT: printf("%d\n", $1.integer); break;
        }
