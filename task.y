@@ -15,7 +15,7 @@ typedef struct {
   union {
     int integer;
     double real;
-  }
+  };
 } Value;
 %}
 
