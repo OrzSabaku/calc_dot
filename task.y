@@ -80,8 +80,8 @@ T : T MULT F {
 
 F : PLUS F { $$ = $2; }
   | MINUS F {
-      if ($2.real == VAL_REAL) {
-        $$ = val_from_double($2.real);
+      if ($2.type == VAL_REAL) {
+        $$ = val_from_double(-$2.real);
       } else {
         if ($2.integer == INT_MIN) {
           yyerror("単項マイナスの結果が整数の表現範囲を超えています");
