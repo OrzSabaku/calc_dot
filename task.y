@@ -20,6 +20,8 @@ typedef struct {
 
 Value val_from_int(int);
 Value val_from_double(double);
+
+static Value eval_binary(Value left, Value right);
 %}
 
 %define parse.error detailed
@@ -55,13 +57,7 @@ Line : E NL {
      ;
 
 E : E PLUS T {
-    if ($1.type == VAL_INT && $3.type == VAL_INT) {
-      $$ = val_from_int($1.integer + $3.integer);
-    } else {
-      double left = $1.type == VAL_REAL ? $1.real : $1.integer;
-      double right = $3.type == VAL_REAL ? $3.real : $3.integer;
-      $$ = val_from_double(left + right);
-    }
+    $$ = eval_binary($1, $3);
   }
   | E MINUS T {
     if ($1.type == VAL_INT && $3.type == VAL_INT) {
@@ -168,4 +164,14 @@ Value val_from_double(double payload) {
     .type = VAL_REAL,
     .real = payload
   };
+}
+
+static Value eval_binary(Value left, Value right) {
+  if (left.type == VAL_INT && right.type == VAL_INT) {
+    return val_from_int(left.integer + right.integer);
+  }
+
+  double x = left.type == VAL_REAL ? left.real : left.integer;
+  double y = right.type == VAL_REAL ? right.real : right.integer;
+  return val_from_double(x + y);
 }
