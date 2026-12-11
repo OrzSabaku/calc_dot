@@ -24,6 +24,9 @@ typedef struct {
     double real;
   };
 } Value;
+
+Value val_from_int(int);
+Value val_from_double(double);
 %}
 
 %define parse.error detailed
@@ -39,6 +42,8 @@ typedef struct {
 %token <real> REAL
 /* この文法要素はどの型を使うか  */
 %type <value> E T F
+
+
 %%
 
 S : Ls
