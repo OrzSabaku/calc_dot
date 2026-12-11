@@ -1,3 +1,4 @@
+%option noyywrap
 %%
 
 "+" { return PLUS; }
@@ -22,4 +23,3 @@
 [ \t]+ { /* do nothing */ }
   /* 未知の文字は未定義トークンとしたほうがよい */
 . { return YYUNDEF; }
-
