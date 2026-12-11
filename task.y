@@ -42,10 +42,9 @@ Ls : Ls Line
    ;
 
 Line : E NL {
-       if ($1.is_real) {
-         printf("%lf\n", $1.real);
-       } else {
-         printf("%d\n", $1.integer);
+       switch ($1.kind) {
+        case VAL_REAL: printf("%lf\n", $1.real); break;
+        case VAL_INT: printf("%d\n", $1.integer); break;
        }
      }
      ;
