@@ -27,7 +27,7 @@ echo -e "Start building...\n"
 
 flex "${files["lex"]}"
 bison -d "${files["yacc"]}"
-cc -Wall -Wextra -o task task.tab.c -lfl
+cc -Wall -Wextra -o task task.tab.c
 
 echo -e "\n"
 echo "Successfully built: $SCRIPT_DIR/task"
