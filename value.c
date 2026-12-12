@@ -1,0 +1,81 @@
+#include "value.h"
+#include "task.tab.h"
+#include <limits.h>
+#include <stdlib.h>
+
+void yyerror(const char *message);
+
+Value val_from_int(int payload) {
+  return (Value){.type = VAL_INT, .integer = payload};
+}
+
+Value val_from_double(double payload) {
+  return (Value){.type = VAL_REAL, .real = payload};
+}
+
+static const char *validate_binary(Value left, int op, Value right) {
+  bool both_int = left.type == VAL_INT && right.type == VAL_INT;
+  if (op == MOD && !both_int) {
+    return "実数での剰余算は対応しかねます";
+  }
+  if ((op == DIV || op == MOD) &&
+      (right.type == VAL_REAL ? right.real == 0 : right.integer == 0)) {
+    return op == DIV ? "ゼロ除算が発生しました！"
+                     : "剰余算を試みてゼロ除算が発生しました！";
+  }
+  if (op == DIV && both_int && left.integer == INT_MIN && right.integer == -1) {
+    return "除算の結果が整数の表現範囲を超えています";
+  }
+  return NULL;
+}
+
+bool eval_binary(Value left, int op, Value right, Value *result) {
+  const char *error = validate_binary(left, op, right);
+  if (error != NULL) {
+    yyerror(error);
+    return false;
+  }
+
+  if (left.type == VAL_INT && right.type == VAL_INT) {
+    int x = left.integer;
+    int y = right.integer;
+    switch (op) {
+    case PLUS:
+      *result = val_from_int(x + y);
+      return true;
+    case MINUS:
+      *result = val_from_int(x - y);
+      return true;
+    case MULT:
+      *result = val_from_int(x * y);
+      return true;
+    case DIV:
+      *result = val_from_int(x / y);
+      return true;
+    case MOD:
+      // INT_MIN % -1 は C では未定義動作になる。
+      *result = val_from_int(x == INT_MIN && y == -1 ? 0 : x % y);
+      return true;
+    }
+  } else {
+    double x = left.type == VAL_REAL ? left.real : left.integer;
+    double y = right.type == VAL_REAL ? right.real : right.integer;
+    switch (op) {
+    case PLUS:
+      *result = val_from_double(x + y);
+      return true;
+    case MINUS:
+      *result = val_from_double(x - y);
+      return true;
+    case MULT:
+      *result = val_from_double(x * y);
+      return true;
+    case DIV:
+      *result = val_from_double(x / y);
+      return true;
+    }
+  }
+
+  yyerror("未対応の二項演算です");
+  return false;
+}
