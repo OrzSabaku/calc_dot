@@ -3,27 +3,14 @@
 #include <stdlib.h>
 #include <limits.h>
 #include <stdbool.h>
+#include "value.h"
 int yylex(void);  
 void yyerror(const char *message);
-
-typedef enum {
-  VAL_INT,
-  VAL_REAL
-} Type;
-
-typedef struct {
-  Type type;
-  union {
-    int integer;
-    double real;
-  };
-} Value;
-
-Value val_from_int(int);
-Value val_from_double(double);
-
-static bool eval_binary(Value left, int op, Value right, Value *result);
 %}
+
+%code requires {
+#include "value.h"
+}
 
 %define parse.error detailed
 
@@ -38,7 +25,6 @@ static bool eval_binary(Value left, int op, Value right, Value *result);
 %token <real> REAL
 /* この文法要素はどの型を使うか  */
 %type <value> E T F
-
 
 %%
 
@@ -139,7 +125,7 @@ static const char *validate_binary(Value left, int op, Value right) {
   return NULL;
 }
 
-static bool eval_binary(Value left, int op, Value right, Value *result) {
+bool eval_binary(Value left, int op, Value right, Value *result) {
   const char *error = validate_binary(left, op, right);
   if (error != NULL) {
     yyerror(error);
