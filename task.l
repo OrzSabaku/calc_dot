@@ -5,6 +5,11 @@
  * Modified by calc_dot contributors on 2026-12-10, 2026-12-11, 2026-12-12.
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
+%{
+#include <stdlib.h>
+#include "task.tab.h"
+%}
+
 %option noyywrap
 DIGIT [0-9]
 %%
