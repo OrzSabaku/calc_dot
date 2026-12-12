@@ -96,19 +96,6 @@ void yyerror(const char *message)
   fprintf(stderr, "%s\n", message);
 }
 
-Value val_from_int(int payload) {
-  return (Value){
-    .type = VAL_INT,
-    .integer = payload
-  };
-}
-Value val_from_double(double payload) {
-  return (Value){
-    .type = VAL_REAL,
-    .real = payload
-  };
-}
-
 static const char *validate_binary(Value left, int op, Value right) {
   bool both_int = left.type == VAL_INT && right.type == VAL_INT;
   if (op == MOD && !both_int) {
