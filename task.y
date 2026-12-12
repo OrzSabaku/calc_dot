@@ -91,8 +91,6 @@ F : PLUS F { $$ = $2; }
 
 %%
 
-#include "lex.yy.c"
-
 int main()
 {
   return yyparse();
