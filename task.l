@@ -1,3 +1,8 @@
+%{
+#include <stdlib.h>
+#include "task.tab.h"
+%}
+
 %option noyywrap
 DIGIT [0-9]
 %%
