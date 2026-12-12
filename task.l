@@ -1,4 +1,5 @@
 %option noyywrap
+DIGIT [0-9]
 %%
 
 "+" { return PLUS; }
@@ -7,13 +8,13 @@
 "/" { return DIV; }
 "%" { return MOD; }
   /* 先頭ゼロの数値をパーサーに不正なトークンとして渡す */
-0[0-9]+(\.[0-9]+)? { return YYUNDEF; }
+0{DIGIT}+(\.{DIGIT}+)? { return YYUNDEF; }
 
-[0-9]+\.[0-9]+ {
+{DIGIT}+\.{DIGIT}+ {
     yylval.real = atof(yytext);
     return REAL;
 }
-[0-9]+ {
+{DIGIT}+ {
   yylval.integer = atoi(yytext);
   return INT;
 }
