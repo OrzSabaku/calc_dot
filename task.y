@@ -6,12 +6,12 @@
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %{
-#include <stdio.h>
-#include <stdlib.h>
+#include "value.h"
 #include <limits.h>
 #include <stdbool.h>
-#include "value.h"
-int yylex(void);  
+#include <stdio.h>
+#include <stdlib.h>
+int yylex(void);
 void yyerror(const char *message);
 %}
 
