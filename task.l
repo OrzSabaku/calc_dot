@@ -6,8 +6,12 @@
  * License notices restored 2026-12-13. No warranty. See LICENSE.
  */
 %{
+#include <errno.h>
+#include <limits.h>
 #include <stdlib.h>
 #include "task.tab.h"
+
+void yyerror(const char *message);
 %}
 
 %option noyywrap
@@ -27,7 +31,14 @@ DIGIT [0-9]
     return REAL;
 }
 {DIGIT}+ {
-  yylval.integer = atoi(yytext);
+  errno = 0;
+  char *end;
+  long v = strtol(yytext, &end, 10);
+  if (errno == ERANGE || v > INT_MAX) {
+    yyerror("整数リテラルが表現範囲を超えています");
+    return YYUNDEF;
+  }
+  yylval.integer = (int)v;
   return INT;
 }
 "(" { return LPAREN; }

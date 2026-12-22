@@ -46,15 +46,28 @@ bool eval_binary(Value left, int op, Value right, Value *result) {
   if (left.type == VAL_INT && right.type == VAL_INT) {
     int x = left.integer;
     int y = right.integer;
+    int r;
     switch (op) {
     case PLUS:
-      *result = val_from_int(x + y);
+      if (__builtin_add_overflow(x, y, &r)) {
+        yyerror("加算の結果が整数の表現範囲を超えています");
+        return false;
+      }
+      *result = val_from_int(r);
       return true;
     case MINUS:
-      *result = val_from_int(x - y);
+      if (__builtin_sub_overflow(x, y, &r)) {
+        yyerror("減算の結果が整数の表現範囲を超えています");
+        return false;
+      }
+      *result = val_from_int(r);
       return true;
     case MULT:
-      *result = val_from_int(x * y);
+      if (__builtin_mul_overflow(x, y, &r)) {
+        yyerror("乗算の結果が整数の表現範囲を超えています");
+        return false;
+      }
+      *result = val_from_int(r);
       return true;
     case DIV:
       *result = val_from_int(x / y);
