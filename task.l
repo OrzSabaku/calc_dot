@@ -36,7 +36,7 @@ DIGIT [0-9]
   long v = strtol(yytext, &end, 10);
   if (errno == ERANGE || v > INT_MAX) {
     yyerror("整数リテラルが表現範囲を超えています");
-    return YYUNDEF;
+    return YYerror;
   }
   yylval.integer = (int)v;
   return INT;
